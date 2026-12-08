@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentCover — Rental Deposits Held in Escrow, Settled by the Reports</title>
+<meta name="description" content="Rental deposit escrow on GenLayer: the deposit is held on-chain, and validators settle any deduction claim by comparing the check-in and check-out condition reports.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <div class="brand-mark">R</div>
+      <div>
+        <div class="brand-name">RentCover</div>
+        <div class="brand-sub">Rental deposit escrow on GenLayer</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="wallet-label" class="wallet-label">Not connected</span>
+      <button id="connect-btn" class="btn btn-primary">Connect wallet</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>The deposit is not the landlord's to keep.</h1>
+    <p class="hero-text">
+      A tenant funds the deposit into escrow, and it stays there until the tenancy ends.
+      If the landlord claims a deduction, GenLayer validators fetch the
+      <strong>check-in and check-out condition reports</strong> and compare them:
+      only damage the check-out report documents — and the check-in report does not —
+      can keep money back. The split executes in the same resolution.
+    </p>
+    <div class="stats" id="stats">
+      <div class="stat"><div class="stat-value" id="stat-balance">–</div><div class="stat-label">Contract balance (GEN)</div></div>
+      <div class="stat"><div class="stat-value" id="stat-reserved">–</div><div class="stat-label">Reserved for active deposits (GEN)</div></div>
+      <div class="stat"><div class="stat-value" id="stat-deposits">–</div><div class="stat-label">Deposits</div></div>
+      <div class="stat"><div class="stat-value" id="stat-claims">–</div><div class="stat-label">Claims</div></div>
+      <div class="stat"><div class="stat-value mono" id="stat-contract">–</div><div class="stat-label">Contract (StudioNet)</div></div>
+    </div>
+    <div id="status-line" class="status-line" role="status"></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>List a tenancy</h2>
+      <p class="muted">As the landlord, list the property, the deposit and the tenancy end date. The tenant funds it next.</p>
+      <label>Property name <input id="d-name" type="text" placeholder="12 Maple Court, Flat 4B"></label>
+      <div class="row">
+        <label>Deposit (GEN) <input id="d-amount" type="number" min="1" step="1" placeholder="10"></label>
+        <label>Tenancy end date <input id="d-end" type="date"></label>
+      </div>
+      <button id="list-btn" class="btn btn-primary btn-block">List tenancy</button>
+      <p class="hint">Try the seeded scenario: 12 Maple Court, Flat 4B, 10 GEN, end date
+        2026-12-01 — the check-in report is clean and the check-out report documents
+        a hole in the wall, cracked tiles and a broken oven door.</p>
+    </div>
+
+    <div class="card">
+      <h2>File a deduction claim</h2>
+      <p class="muted">As the landlord, after the tenancy ends. Pin both report URLs, the deduction you claim and the reason. One claim per deposit.</p>
+      <label>Deposit ID <input id="c-deposit" type="number" min="0" step="1" placeholder="0"></label>
+      <label>Check-in report URL <input id="c-checkin" type="text" placeholder="https://…/checkin-1.txt"></label>
+      <label>Check-out report URL <input id="c-checkout" type="text" placeholder="https://…/checkout-1.txt"></label>
+      <div class="row">
+        <label>Deduction claimed (GEN) <input id="c-deduction" type="number" min="1" step="1" placeholder="4"></label>
+        <label>Reason <input id="c-reason" type="text" placeholder="Hole in living-room wall, cracked tiles"></label>
+      </div>
+      <button id="claim-btn" class="btn btn-primary btn-block">File claim</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Deposits</h2><button id="refresh-btn" class="btn btn-ghost">Refresh</button></div>
+    <div id="deposits" class="cards"><p class="muted">Loading from the contract…</p></div>
+  </section>
+
+  <section>
+    <div class="section-head"><h2>Claims</h2></div>
+    <div id="claims" class="cards"><p class="muted">Loading from the contract…</p></div>
+  </section>
+
+  <section class="card how">
+    <h2>How settlement works</h2>
+    <ol>
+      <li><strong>Two reports or nothing.</strong> Validators read the check-in and the check-out report for the same property.</li>
+      <li><strong>FULL_REFUND</strong> — no new damage beyond fair wear and tear: the whole deposit goes back to the tenant.</li>
+      <li><strong>PARTIAL_DEDUCTION</strong> — real new damage, limited in scope: the landlord is paid the claimed deduction, the tenant is refunded the rest.</li>
+      <li><strong>FULL_DEDUCTION</strong> — severe, extensive new damage: the landlord is paid the full deposit.</li>
+      <li><strong>INSUFFICIENT</strong> — a report could not be read, or the two cannot be compared: nothing moves and the claim stays pending so it can be retried.</li>
+      <li>The deposit is reserved from the moment it is funded, so it is always there when the split is decided — and the owner can never withdraw reserved deposits.</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>RentCover — an Intelligent Contract product on GenLayer StudioNet.</span>
+    <span><a id="github-link" href="#" target="_blank" rel="noopener">GitHub</a> · <a id="explorer-link" href="#" target="_blank" rel="noopener">Contract explorer</a></span>
+  </div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
