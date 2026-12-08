@@ -86,7 +86,7 @@ the full lifecycle — list, fund, file a claim, resolve — against the
 contract on StudioNet through `genlayer-js`. Deploy it on Vercel with the
 root directory set to `app`.
 
-- Demo: https://genlayer-rentcover.vercel.app/ (to be deployed)
+- Demo: https://genlayer-rentcover.vercel.app/
 - GitHub: https://github.com/fulede9394/genlayer-rentcover
 
 ## Deployed
