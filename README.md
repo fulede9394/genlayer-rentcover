@@ -97,14 +97,18 @@ root directory set to `app`.
 
 ## Tests
 
-Full case list with expected results: `tests/test_cases.md`. Planned cases
-cover every verdict (including the retryable `INSUFFICIENT`), the
-premature-resolution rejection, the one-claim rule, underpayment, the
-non-landlord filing rejection, and owner/non-owner withdrawals. To be
-executed in GenLayer Studio after deployment — the cases are written
-around a two-day rhythm (list, fund and file on day one; resolve after the
-end date on day two) because the contract enforces both gates with the
-agreed current date.
+Full case list with expected and actual results: `tests/test_cases.md`.
+Executed in GenLayer Studio on the deployed contract over a two-day
+rhythm (list, fund and file on 2026-12-07/08; resolve after the end
+date on 2026-12-09) because the contract enforces both gates with the
+agreed current date. Day-1 cases 1–13 all passed. Day-2: claim 0
+PARTIAL_DEDUCTION (tenant 6 GEN / landlord 4 GEN), claim 1 FULL_REFUND
+(10 GEN, after one UNDETERMINED retry), claim 3 INSUFFICIENT and still
+PENDING (unreadable check-out URL), and the duplicate/unknown
+rejections all verified. Claim 2 (fire and flood, FULL_DEDUCTION
+expected) came back UNDETERMINED on all four attempts and is still
+PENDING with its 10 GEN reserved; it can be retried. Current state:
+balance 20 GEN, reserved 20 GEN.
 
 ## Layout
 

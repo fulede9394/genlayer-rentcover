@@ -19,12 +19,12 @@ RentCover is rental deposit escrow that settles itself. A deposit dispute is usu
 ## How-to steps
 1. Open the live demo (Website link below). The contract balance, reserved deposits, deposits and claims load from the contract with no wallet connected.
 2. Read claim 0 (12 Maple Court): PARTIAL_DEDUCTION — the tenant is refunded 6 GEN and the landlord is paid 4 GEN — with the evidence naming the hole in the wall, cracked tiles and broken oven door.
-3. Read claim 1 (7 Birch Lane): FULL_REFUND — the check-out report shows no new damage, so the full 10 GEN went back to the tenant. Read claim 2 (21 Cedar Road): FULL_DEDUCTION — fire and flood damage across the house.
-4. Read claim 3: INSUFFICIENT with the claim still PENDING — its check-out URL does not exist, so nothing moved and it can be retried.
+3. Read claim 1 (7 Birch Lane): FULL_REFUND — the check-out report shows no new damage, so the full 10 GEN went back to the tenant. Claim 2 (21 Cedar Road, fire and flood damage) is still PENDING: its resolution returned UNDETERMINED four times, so nothing moved and it can be retried.
+4. Read claim 3: still PENDING after an INSUFFICIENT outcome — its check-out URL does not exist, so nothing moved and it can be retried.
 5. Or run your own cycle: list a tenancy, fund the deposit from a second account, file a claim with two report URLs, and resolve it after the end date.
 
 ## Expected verification outcome (limit 500, stewards only)
-Claim 0 (12 Maple Court, 10 GEN deposit, 4 GEN claimed) resolves PARTIAL_DEDUCTION: tenant refunded 6 GEN, landlord paid 4 GEN. Claim 1 (7 Birch Lane) resolves FULL_REFUND, the full 10 GEN back to the tenant. Claim 2 (21 Cedar Road) resolves FULL_DEDUCTION, the whole deposit to the landlord. Claim 3 (unreadable check-out URL) returns INSUFFICIENT and stays PENDING. A second claim, a premature resolution and an over-reservation withdrawal are all rejected.
+Claim 0 (12 Maple Court, 10 GEN deposit, 4 GEN claimed) resolves PARTIAL_DEDUCTION: tenant refunded 6 GEN, landlord paid 4 GEN. Claim 1 (7 Birch Lane) resolves FULL_REFUND, the full 10 GEN back to the tenant. Claim 2 (21 Cedar Road) is still PENDING after four UNDETERMINED resolutions; its 10 GEN stays reserved, retryable. Claim 3 (unreadable check-out URL) returned INSUFFICIENT and stays PENDING. A second claim, a premature resolution and an over-reservation withdrawal are all rejected.
 
 ## Website (required)
 https://genlayer-rentcover.vercel.app/

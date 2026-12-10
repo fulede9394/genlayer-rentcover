@@ -74,9 +74,11 @@ all with end date 2026-12-08.
    oven door")` from account B (the tenant) — expect
    rejection ("only the landlord can file a deduction
    claim").
+   ✓ Verified 2026-12-08 (tx 0x930ee0e1…).
 8. `file_claim(0, checkin-1, checkout-1, 11, "…")`
    from account A — expect rejection ("deduction cannot
    exceed the deposit").
+   ✓ Verified 2026-12-08 (tx 0x3a4bdca8…).
 9. `file_claim(0, checkin-1, checkout-1, 4, "Hole in
    living-room wall, cracked bathroom tiles, broken
    oven door")` from account A — expect claim id 0.
@@ -88,14 +90,19 @@ all with end date 2026-12-08.
    `checkin-2.txt` and a check-out URL that does not
    exist (`.../docs/evidence/checkout-missing.txt`,
    deduction 2, "Stained carpet").
+   ✓ Verified 2026-12-08, claims 0–3 filed (txs
+   0xfa1f93b2…, 0x4d9fa7c5…, 0x511e65db…, 0x215b7fb3…),
+   claim count 4, reserved 40 GEN.
 10. `file_claim(0, …)` a second time from account A —
     expect rejection ("a claim has already been filed on
     this deposit").
+    ✓ Verified 2026-12-08 (tx 0x2dc09baa…).
 11. `resolve_claim(0)` while the tenancy is still
     running (2026-12-07, end date 2026-12-08) — expect
     rejection ("tenancy has not ended yet: claims settle
     after the end date") and `get_claim_status(0)` still
     `PENDING`.
+    ✓ Verified 2026-12-08 (tx 0x083ca74a…, status PENDING).
 12. Owner `withdraw(1 GEN)` — the exact free part
     (balance 41, reserved 40) — succeeds, leaving the
     balance at exactly 40 GEN. Owner `withdraw(1 GEN)`
@@ -115,27 +122,48 @@ all with end date 2026-12-08.
     deposit 0 `RESOLVED`, `get_reserved_gen()` 30.
     Evidence names the hole in the wall, the cracked
     tiles and the broken oven door as new damage.
+    ✓ Verified 2026-12-09 (tx 0x662b6448…; PARTIAL_DEDUCTION,
+    tenant 6 GEN, landlord 4 GEN).
 15. `resolve_claim(1)` — expect `FULL_REFUND`,
     `tenant_paid_wei` 10000000000000000000 (10 GEN),
     `landlord_paid_wei` 0, `get_reserved_gen()` 20.
     Evidence states the check-out report shows no new
     damage beyond the pre-existing scuff.
+    ✓ Verified 2026-12-09 (first attempt tx 0x332413cb…
+    UNDETERMINED; retry tx 0xf6414bc2… FULL_REFUND,
+    tenant 10 GEN).
 16. `resolve_claim(2)` — expect `FULL_DEDUCTION`,
     `tenant_paid_wei` 0, `landlord_paid_wei`
     10000000000000000000 (10 GEN), `get_reserved_gen()`
     10. Evidence names the fire and flood damage.
+    ✗ NOT verified 2026-12-09: all four attempts came back
+    UNDETERMINED (txs 0x256f3eac…, 0xbc546c25…,
+    0x2d89b803…, 0x1743209e…);
+    claim 2 is still PENDING with no payout and reserved
+    stays 20 GEN after cases 14-15. A later retry is still
+    possible since the claim remains pending.
 17. `resolve_claim(3)` — expect `INSUFFICIENT`, the
     claim still `PENDING`, no payouts, and
     `get_reserved_gen()` still 10: the check-out URL
     returns 404, so no report could be read and nothing
     moved. The claim can be retried once a readable
     report URL exists.
+    ✓ Verified 2026-12-09 (tx 0x519f52bc…; claim 3 still
+    PENDING, no payouts, evidence notes the check-out
+    report is missing/unreadable).
 18. `resolve_claim(0)` again — expect rejection ("claim
     already resolved").
+    ✓ Verified 2026-12-09 (tx 0xf0756a4e…).
 19. `resolve_claim(99)` — expect rejection ("unknown
     claim").
+    ✓ Verified 2026-12-09 (tx 0x0f5b745c…).
 20. `file_claim(99, …)` — expect rejection ("unknown
     deposit").
+    ✓ Verified 2026-12-09 (tx 0x4adbbc10…).
 
-Final state: deposits 0–2 resolved, deposit 3 active
-with a pending claim, balance 10 GEN, reserved 10 GEN.
+Final state (actual, 2026-12-09): deposits 0–1 resolved,
+deposits 2–3 active with pending claims (case 16
+UNDETERMINED four times; case 17 INSUFFICIENT), balance
+20 GEN, reserved 20 GEN. The planned final state
+(deposits 0–2 resolved, balance/reserved 10 GEN) is
+reached only once claim 2 settles on a later retry.
