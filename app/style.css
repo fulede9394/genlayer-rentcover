@@ -93,3 +93,4 @@ section { margin: 30px 0; }
 
 .site-footer { border-top: 1px solid var(--border); margin-top: 40px; }
 .footer-inner { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 26px; color: var(--muted); font-size: 13.5px; }
+.badge.RECOVERED { background: rgba(52,211,153,.15); color: var(--green); }

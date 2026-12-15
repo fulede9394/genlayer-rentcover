@@ -9,14 +9,20 @@ the check-in condition report and the check-out condition report.
 ## How it works
 
 1. **List.** The landlord lists a tenancy: property name, the deposit in GEN,
-   and the tenancy end date (which must be in the future).
+   and the tenancy end date. The end date must be a real calendar date in
+   `YYYY-MM-DD` form and in the future; malformed or impossible dates
+   (such as `zzzzzzzzzz` or `2026-02-30`) are rejected before any escrow
+   is accepted.
 2. **Fund.** The tenant funds the deposit with a payable call. The full
    deposit is reserved in the contract the moment it lands, so it can never
    be spent or withdrawn while the tenancy is active.
-3. **Claim.** After the tenancy ends, the landlord may file ONE deduction
-   claim, pinning the check-in and check-out report URLs, the deduction
-   claimed and the reason. A second claim on the same deposit is refused.
-4. **Resolve.** Once the end date has passed, anyone may resolve the claim.
+3. **Claim.** After the tenancy ends, the landlord has a seven-day claim
+   window — a claim may be filed only after the end date and up to and
+   including the date seven days after it — to file ONE deduction claim,
+   pinning the check-in and check-out report URLs, the deduction claimed
+   and the reason. A second claim on the same deposit is refused, and so
+   are claims filed before the end date or after the window closes.
+4. **Resolve.** Once a claim is filed, anyone may resolve it.
    Validators fetch BOTH reports and judge whether the check-out report
    documents damage the check-in report does not:
 
@@ -29,9 +35,21 @@ the check-in condition report and the check-out condition report.
 
    The split executes in the same resolution call. One resolution per
    deposit: once a claim is resolved, the deposit is closed.
+5. **Recover.** No deposit stays locked forever. Once the seven-day claim
+   window has closed, the tenant may recover the full deposit in one call
+   if no claim was ever filed, or if the filed claim already came back
+   `INSUFFICIENT` because its report URLs could not be read. Recovery is
+   tenant-only and one-time: it pays the tenant, releases the reservation
+   and closes the deposit (and the claim, if any), so it can never pay
+   out twice. A filed claim that has never been found unreadable blocks
+   recovery and settles by resolution instead.
 
 ## Protections
 
+- **Tenant recovery after the claim window.** If the landlord never files
+  a claim, or files one whose report URLs stay unreadable, the tenant
+  recovers the full deposit once the seven-day window closes — the money
+  cannot sit locked indefinitely.
 - **One claim per deposit.** The contract refuses a second claim on a
   deposit that already has one, and a resolved deposit can never be
   claimed again.
@@ -54,9 +72,13 @@ the check-in condition report and the check-out condition report.
 - `fund_deposit(deposit_id)` — payable; the tenant pays the agreed deposit
   into escrow. Returns the contract balance.
 - `file_claim(deposit_id, checkin_url, checkout_url, deduction_gen, reason)`
-  — landlord only, one claim per deposit. Returns the claim id.
-- `resolve_claim(claim_id)` — settles after the end date; returns the
-  verdict word.
+  — landlord only, one claim per deposit, only after the end date and
+  within seven days of it. Returns the claim id.
+- `resolve_claim(claim_id)` — settles a filed claim; returns the verdict
+  word.
+- `recover_deposit(deposit_id)` — tenant only; after the seven-day claim
+  window closes, returns the full deposit when no claim was filed or the
+  filed claim came back `INSUFFICIENT`. Returns `RECOVERED`.
 - `withdraw(amount_wei)` — owner only, capped at the unreserved balance.
 - Views: `get_deposit`, `get_claim`, `get_claim_status`, `get_balance`,
   `get_reserved_gen`, `get_deposit_count`, `get_claim_count`.
@@ -91,24 +113,21 @@ root directory set to `app`.
 
 ## Deployed
 
-- Contract: `0xC7831B873C50C9c2C9D623D866fe8cf3728c72a3`
-- Deploy tx: `0xed490d30bd7f582ac06eee675cc24e4b2029677aea359091b665ad5375020d26` (FINALIZED, 2026-12-07)
+- Contract: `0x0B8131a036b2EB461c46b4826BBC35e40637991E`
+- Deploy tx: `0x18367fb573c8dceac32603a797f770494d9b2870b5bfb4e06091a8a56a95fc37` (2026-12-15; corrected deployment with tenant recovery, claim-window timing and real calendar-date validation)
 - Network: GenLayer StudioNet (chain 61999)
 
 ## Tests
 
 Full case list with expected and actual results: `tests/test_cases.md`.
-Executed in GenLayer Studio on the deployed contract over a two-day
-rhythm (list, fund and file on 2026-12-07/08; resolve after the end
-date on 2026-12-09) because the contract enforces both gates with the
-agreed current date. Day-1 cases 1–13 all passed. Day-2: claim 0
-PARTIAL_DEDUCTION (tenant 6 GEN / landlord 4 GEN), claim 1 FULL_REFUND
-(10 GEN, after one UNDETERMINED retry), claim 3 INSUFFICIENT and still
-PENDING (unreadable check-out URL), and the duplicate/unknown
-rejections all verified. Claim 2 (fire and flood, FULL_DEDUCTION
-expected) came back UNDETERMINED on all four attempts and is still
-PENDING with its 10 GEN reserved; it can be retried. Current state:
-balance 20 GEN, reserved 20 GEN.
+Executed on the deployed contract in stages because the contract
+enforces its date gates with the agreed current date: list and fund on
+2026-12-15 (end date 2026-12-16), file and resolve claims after the end
+date inside the seven-day claim window (to 2026-12-23), and tenant
+recovery once the window closes (from 2026-12-24). Focused cases cover
+invalid end dates, claim-filing timing, early/duplicate/non-tenant
+recovery, recovery with no claim and with an unreadable claim, and
+recovery blocked by a still-resolvable claim.
 
 ## Layout
 

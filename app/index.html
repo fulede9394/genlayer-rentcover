@@ -61,7 +61,7 @@
 
     <div class="card">
       <h2>File a deduction claim</h2>
-      <p class="muted">As the landlord, after the tenancy ends. Pin both report URLs, the deduction you claim and the reason. One claim per deposit.</p>
+      <p class="muted">As the landlord, after the tenancy ends and within seven days of the end date. Pin both report URLs, the deduction you claim and the reason. One claim per deposit.</p>
       <label>Deposit ID <input id="c-deposit" type="number" min="0" step="1" placeholder="0"></label>
       <label>Check-in report URL <input id="c-checkin" type="text" placeholder="https://…/checkin-1.txt"></label>
       <label>Check-out report URL <input id="c-checkout" type="text" placeholder="https://…/checkout-1.txt"></label>
@@ -92,6 +92,7 @@
       <li><strong>FULL_DEDUCTION</strong> — severe, extensive new damage: the landlord is paid the full deposit.</li>
       <li><strong>INSUFFICIENT</strong> — a report could not be read, or the two cannot be compared: nothing moves and the claim stays pending so it can be retried.</li>
       <li>The deposit is reserved from the moment it is funded, so it is always there when the split is decided — and the owner can never withdraw reserved deposits.</li>
+      <li><strong>No deposit stays locked.</strong> The landlord has seven days after the end date to file a claim. If that window closes with no claim filed — or the filed claim came back INSUFFICIENT because its report URLs could not be read — the tenant can recover the full deposit from the deposit card above. Recovery is one-time and closes the deposit.</li>
     </ol>
   </section>
 </main>

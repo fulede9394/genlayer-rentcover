@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/genlayer-js";
 import { studionet } from "https://esm.sh/genlayer-js/chains";
 
 // ---- Config ------------------------------------------------------------
-const CONTRACT_ADDRESS = "0xC7831B873C50C9c2C9D623D866fe8cf3728c72a3";
+const CONTRACT_ADDRESS = "0x0B8131a036b2EB461c46b4826BBC35e40637991E";
 const GITHUB_URL = "https://github.com/fulede9394/genlayer-rentcover";
 const EXPLORER_URL = "https://explorer-studio.genlayer.com/address/" + CONTRACT_ADDRESS;
 const WEI = 10n ** 18n;
@@ -165,6 +165,8 @@ async function refresh() {
       b.addEventListener("click", () => onFundDeposit(Number(b.dataset.fundDeposit), b)));
     document.querySelectorAll("[data-resolve-claim]").forEach((b) =>
       b.addEventListener("click", () => onResolveClaim(Number(b.dataset.resolveClaim), b)));
+    document.querySelectorAll("[data-recover-deposit]").forEach((b) =>
+      b.addEventListener("click", () => onRecoverDeposit(Number(b.dataset.recoverDeposit), b)));
   } catch (e) {
     setStatus("Could not read the contract: " + (e.message || e), true);
   }
@@ -173,6 +175,19 @@ async function refresh() {
 function depositCard(d) {
   const fundBtn = d.status === "OPEN"
     ? `<button class="btn btn-small" data-fund-deposit="${esc(d.id)}">Fund ${esc(d.deposit_gen)} GEN deposit</button>`
+    : "";
+  // Tenant recovery: shown on active deposits once the
+  // landlord claim window has closed. The contract enforces
+  // the real rules (tenant only, window closed, no claim or
+  // an unreadable-claim outcome recorded); the date check
+  // here only decides whether to offer the button.
+  const today = new Date().toISOString().slice(0, 10);
+  const recoverBtn = d.status === "ACTIVE" && d.recovery_opens && today >= d.recovery_opens
+    ? `<button class="btn btn-small btn-primary" data-recover-deposit="${esc(d.id)}">Recover deposit (tenant)</button>`
+    : "";
+  const recoveryNote = d.status === "ACTIVE" && d.claim_deadline
+    ? `<dt>Claim deadline</dt><dd>${esc(d.claim_deadline)} (landlord, 7 days after end)</dd>
+      <dt>Tenant recovery opens</dt><dd>${esc(d.recovery_opens)} if no claim was filed, or the claim came back unreadable</dd>`
     : "";
   return `<div class="item">
     <div class="item-head"><span class="item-title">${esc(d.property_name)}</span>
@@ -183,8 +198,10 @@ function depositCard(d) {
       <dt>Landlord</dt><dd class="mono">${esc(d.landlord)}</dd>
       <dt>Tenant</dt><dd class="mono">${esc(d.tenant)}</dd>
       <dt>Claim filed</dt><dd>${esc(d.claim_filed) === "1" ? "yes" : "no"}</dd>
+      ${recoveryNote}
     </dl>
     ${fundBtn}
+    ${recoverBtn}
   </div>`;
 }
 
@@ -194,6 +211,9 @@ function claimCard(c) {
     : "";
   const evidence = c.evidence
     ? `<div class="evidence"><strong>Evidence:</strong> ${esc(c.evidence)}</div>`
+    : "";
+  const unreadable = c.status === "PENDING" && esc(c.insufficient_recorded) === "1"
+    ? `<dt>Reports</dt><dd>unreadable (INSUFFICIENT recorded) — tenant recovery opens after the claim deadline</dd>`
     : "";
   const split = c.status !== "PENDING"
     ? `<dt>Tenant refunded</dt><dd>${weiToGen(c.tenant_paid_wei)} GEN</dd>
@@ -206,6 +226,7 @@ function claimCard(c) {
       <dt>Deposit</dt><dd>#${esc(c.deposit_id)}</dd>
       <dt>Deduction claimed</dt><dd>${esc(c.deduction_gen)} GEN</dd>
       <dt>Reason</dt><dd>${esc(c.reason)}</dd>
+      ${unreadable}
       ${split}
     </dl>
     ${evidence}
@@ -269,6 +290,14 @@ async function onResolveClaim(claimId, btn) {
   }
   setStatus(`Claim #${claimId} is still finalizing — refresh in a bit to see the verdict.`);
   await refresh();
+}
+
+async function onRecoverDeposit(depositId, btn) {
+  const hash = await write("recover_deposit", [depositId], 0n, btn);
+  if (hash) {
+    setStatus(`Deposit #${depositId} recovered by the tenant.`);
+    await refresh();
+  }
 }
 
 // ---- Wire up -----------------------------------------------------------
