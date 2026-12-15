@@ -28,6 +28,46 @@ Seeded run: listed and funded 2026-12-15, end date 2026-12-16,
 claim deadline 2026-12-23, recovery opens 2026-12-24. Shift
 the dates to the actual deployment day.
 
+## Test instance for the date-gated recovery cases
+
+The recovery cases (stage 3) are gated by the contract's own
+dates: on the shipped deployment they cannot execute before
+2026-12-24. To verify the recovery paths ahead of the steward
+reply deadline, a second instance of the same source was
+deployed with a single constant changed —
+`CLAIM_WINDOW_DAYS` 7 → 1 — and nothing else:
+
+`0xBDDaeA7DbD71081DB947042Dfb7852E3d3E7E542`
+(deploy tx
+`0x852c84821365e008d76a133c53d4b7395ceeab9ff998248c9ad5cca563a7fa65`,
+2026-12-15).
+
+It is seeded identically to the shipped deployment (same six
+deposits, same funding, same evidence pairs, end date
+2026-12-16), so its claim deadline is 2026-12-17 and recovery
+opens 2026-12-18 (confirmed on-chain via `get_deposit`:
+`claim_deadline` 2026-12-17, `recovery_opens` 2026-12-18).
+Stages 2 and 3 run on the test instance on 2026-12-17/18; the
+same stages run on the shipped deployment on 2026-12-17
+(stage 2) and 2026-12-24 (stage 3), and those results are
+recorded here as they land.
+
+Test-instance stage 1, verified 2026-12-15, all as expected:
+invalid end dates `zzzzzzzzzz` (tx 0x996d1c78…), `2026-02-30`
+(tx 0x0ca0ad6c…) and past date `2026-12-01` (tx 0xdde6f802…)
+rejected, deposit count stayed 0; six deposits created and
+funded (deposit 0 with 11 GEN, deposits 1–5 with 10 GEN;
+balance 61 GEN, reserved 60 GEN); underpaid funding
+(tx 0x3d95ffe0…) and repeat funding (tx 0x60532142…)
+rejected; claim before the end date rejected from landlord
+(tx 0xf1ede61a…) and tenant (tx 0x11dce8da…); early recovery
+rejected from tenant (tx 0xac4a925b…), stranger
+(tx 0x5ff21c16…) and landlord (tx 0xa16a4115…); owner
+withdrew the free 1 GEN (tx 0xb3ff428f…), second withdrawal
+(tx 0x0f75d8d8…) and non-owner withdrawal (tx 0x70739470…)
+rejected. Final seeded state: balance 60 GEN, reserved
+60 GEN, all six deposits `ACTIVE`, claim count 0.
+
 ## Evidence
 
 Condition reports in this repo under `docs/evidence/`, fetched
@@ -91,7 +131,7 @@ as plain text from `raw.githubusercontent.com` (base
    over-reservation tx 0x23586413… execution ERROR;
    final balance 60 GEN, reserved 60 GEN).
 
-## Stage 2 — file and resolve claims (2026-12-17, inside the window)
+## Stage 2 — file and resolve claims (2026-12-17, inside the window; both instances)
 
 9. B `file_claim(0, …)` — rejected (tenant cannot file).
    A `file_claim(0, checkin-1, checkout-1, 11, "…")` —
@@ -123,11 +163,12 @@ as plain text from `raw.githubusercontent.com` (base
     resolved"). `resolve_claim(99)` — rejected ("unknown
     claim").
 
-## Stage 3 — recovery after the window (2026-12-24)
+## Stage 3 — recovery after the window (test instance 2026-12-18; shipped deployment 2026-12-24)
 
 17. Late claim: A `file_claim(4, checkin-1, checkout-1, 4,
-    "…")` after the 2026-12-23 deadline — expect rejection
-    ("claim window has closed").
+    "…")` after the claim deadline (2026-12-17 on the test
+    instance, 2026-12-23 on the shipped deployment) — expect
+    rejection ("claim window has closed").
 18. No-claim recovery: B `recover_deposit(4)` — expect
     `RECOVERED`, tenant paid the full 10 GEN, deposit 4
     `RECOVERED`, reserved drops by 10. A second
